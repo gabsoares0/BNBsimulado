@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a6192e">
+<title>Simulado BNB · Analista Bancário 1</title>
+<style>
+  :root{
+    --red:#a6192e; --red-d:#7d1022; --ink:#1d1d1f; --mut:#6b6b70;
+    --bg:#f4f2f0; --card:#fff; --line:#e6e2de;
+    --ok:#1f8a4c; --ok-bg:#e8f6ee; --bad:#c62828; --bad-bg:#fdecec;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.5}
+  .screen{display:none;min-height:100vh;min-height:100dvh}
+  .screen.on{display:flex;flex-direction:column}
+  button{font:inherit;cursor:pointer;border:0}
+
+  /* HOME */
+  #home{background:linear-gradient(165deg,var(--red) 0%,var(--red-d) 70%,#4a0a15 100%);color:#fff;
+    padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center}
+  .mark span{display:block;width:22px;height:22px;border:5px solid var(--red);border-radius:4px 50% 4px 50%;transform:rotate(45deg)}
+  .brand b{display:block;font-size:17px;letter-spacing:.2px}
+  .brand small{opacity:.8;font-size:13px}
+  .hero h1{font-size:34px;line-height:1.15;margin:0 0 14px;font-weight:800}
+  .hero p{margin:0 0 8px;opacity:.92}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:99px;font-size:13px}
+  .btn-main{width:100%;background:#fff;color:var(--red);font-weight:800;font-size:18px;padding:18px;border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .btn-main:active{transform:scale(.98)}
+  .resume{margin-top:12px;width:100%;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);
+    padding:14px;border-radius:16px;font-weight:600}
+
+  /* QUIZ */
+  #quiz{background:var(--bg)}
+  .top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+  .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .qnum{font-weight:800;font-size:18px}
+  .score{font-size:13px;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px}
+  .home-btn{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
+  .bar{height:5px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+  .area{font-size:12px;opacity:.85;margin-top:6px;text-transform:uppercase;letter-spacing:.6px}
+
+  .body{flex:1;padding:16px 14px 110px}
+  .card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .stem{white-space:pre-line}
+  .stem b{background:#fff3c4;font-weight:700}
+  .quote{border-left:3px solid var(--red);background:#faf7f5;padding:10px 12px;margin:10px 0;border-radius:0 10px 10px 0;
+    font-size:14.5px;color:#333;white-space:pre-line}
+  .src{font-size:12px;color:var(--mut);margin-top:-4px;margin-bottom:10px}
+  .txt-toggle{display:block;width:100%;margin-bottom:12px;background:#fff;color:var(--red);border:1px solid var(--red);
+    border-radius:12px;padding:11px;font-weight:700}
+  .texto{display:none;background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;font-size:15px}
+  .texto.on{display:block}
+  .texto h3{margin:0 0 8px;color:var(--red)}
+  .texto p{margin:0 0 10px;text-indent:0}
+  .texto p sup{color:var(--red);font-weight:700;margin-right:4px}
+  table.t{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  table.t td,table.t th{border:1px solid var(--line);padding:7px;text-align:left}
+  table.t th{background:#faf7f5}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:15px}
+  .frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+  .sys{display:inline-block;border-left:2px solid #333;padding-left:10px;margin:8px 0 8px 10px;line-height:1.7}
+
+  .opts{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1.5px solid var(--line);
+    border-radius:14px;padding:13px 12px;color:var(--ink);transition:background .15s,border-color .15s}
+  .opt .l{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;
+    background:#f1ecea;color:var(--red);font-size:14px}
+  .opt .x{flex:1;padding-top:3px;font-size:15.5px}
+  .opt:active{transform:scale(.99)}
+  .opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.ok .l{background:var(--ok);color:#fff}
+  .opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.bad .l{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.55}
+  .locked .opt{pointer-events:none}
+
+  .fb{display:none;margin-top:14px;border-radius:16px;padding:16px;animation:pop .25s ease}
+  .fb.on{display:block}
+  .fb.ok{background:var(--ok-bg);border:1.5px solid var(--ok)}
+  .fb.bad{background:var(--bad-bg);border:1.5px solid var(--bad)}
+  .fb h4{margin:0 0 6px;font-size:18px}
+  .fb.ok h4{color:var(--ok)} .fb.bad h4{color:var(--bad)}
+  .fb p{margin:6px 0 0;font-size:15px}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(244,242,240,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:6}
+  .nav button{flex:1;padding:15px;border-radius:14px;font-weight:700;font-size:16px}
+  .prev{background:#fff;color:var(--ink);border:1px solid var(--line)!important}
+  .next{background:var(--red);color:#fff}
+  .nav button:disabled{opacity:.4}
+
+  /* END */
+  #end{background:linear-gradient(165deg,var(--red) 0%,var(--red-d) 70%,#4a0a15 100%);color:#fff;
+    padding:calc(30px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));text-align:center;justify-content:center}
+  .ring{width:170px;height:170px;border-radius:50%;margin:10px auto 18px;display:grid;place-items:center;
+    background:conic-gradient(#fff var(--p,0%),rgba(255,255,255,.18) 0)}
+  .ring div{width:136px;height:136px;border-radius:50%;background:var(--red-d);display:grid;place-items:center}
+  .ring strong{font-size:40px;line-height:1}
+  .ring small{display:block;font-size:13px;opacity:.85}
+  .sect{display:flex;gap:8px;margin:14px 0 20px}
+  .sect div{flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 4px;font-size:12px}
+  .sect b{display:block;font-size:18px}
+  .love{background:#fff;color:var(--ink);border-radius:18px;padding:20px;text-align:left;margin:4px 0 20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .love h3{margin:0 0 8px;color:var(--red);font-size:20px}
+  .love p{margin:0 0 8px}
+  .love .sig{color:var(--red);font-weight:700;margin:0}
+</style>
+</head>
+<body>
+
+<!-- INÍCIO -->
+<section id="home" class="screen on">
+  <div class="brand">
+    <div class="mark"><span></span></div>
+    <div><b>Banco do Nordeste do Brasil</b><small>Concurso Público · Edital nº 01/2024</small></div>
+  </div>
+
+  <div class="hero">
+    <h1>Olá,<br>Futuro aprovado!</h1>
+    <p>Esta é a prova de <b>Analista Bancário 1</b> aplicada em 28/04/2024, com as mesmas 60 questões, na mesma ordem.</p>
+    <p>Toque na alternativa e veja na hora se acertou, com a justificativa.</p>
+    <div class="chips">
+      <span class="chip">60 questões</span>
+      <span class="chip">Português · 1–10</span>
+      <span class="chip">Matemática · 11–20</span>
+      <span class="chip">Bancários · 21–60</span>
+    </div>
+  </div>
+
+  <div>
+    <button class="btn-main" id="startBtn">Começar</button>
+    <button class="resume" id="resumeBtn" style="display:none">Continuar de onde parei</button>
+  </div>
+</section>
+
+<!-- PROVA -->
+<section id="quiz" class="screen">
+  <div class="top">
+    <div class="top-row">
+      <button class="home-btn" id="homeBtn">Início</button>
+      <span class="qnum" id="qnum">1/60</span>
+      <span class="score" id="score">✔ 0</span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="area" id="area"></div>
+  </div>
+  <div class="body">
+    <button class="txt-toggle" id="txtToggle" style="display:none">Ver o texto “A Bela e a Fera”</button>
+    <div class="texto" id="texto"></div>
+    <div class="card" id="card">
+      <div class="stem" id="stem"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="prev" id="prevBtn">‹ Anterior</button>
+    <button class="next" id="nextBtn">Próxima ›</button>
+  </div>
+</section>
+
+<!-- ENCERRAMENTO -->
+<section id="end" class="screen">
+  <h2 style="margin:0;font-size:26px">Prova concluída, Futuro aprovado!</h2>
+  <div class="ring" id="ring"><div><span><strong id="finalScore">0</strong><small>de 60 acertos</small></span></div></div>
+  <div class="sect">
+    <div><b id="s1">0/10</b>Português</div>
+    <div><b id="s2">0/10</b>Matemática</div>
+    <div><b id="s3">0/40</b>Bancários</div>
+  </div>
+  <div class="love">
+    <h3>Rosana, 💛</h3>
+    <p>Cada questão que você resolve hoje é um passo a mais rumo à sua aprovação. Sua dedicação vai virar posse — continue firme, porque o seu lugar no Banco do Nordeste já está sendo construído.</p>
+    <p class="sig">Seu namorado está muito orgulhoso de você!</p>
+  </div>
+  <button class="btn-main" id="againBtn">Refazer a prova</button>
+  <button class="resume" id="reviewBtn">Revisar questões</button>
+</section>
+
+<script>
+const TEXTO = `
+<h3>A Bela e a Fera</h3>
+<p><sup>1</sup>Um dos desejos de minha infância foi habitar um palácio como o da Bela e da Fera, evidente que sem a Fera. Tinha tudo do bom e do melhor naquele palácio. As luzes se acendiam à passagem da moça, a mesa estava posta, havia solidão e silêncio, ninguém enchia o saco dela, a Fera providenciava tudo e ainda fazia o favor de não aparecer, não queria assustá-la.</p>
+<p><sup>2</sup>Eu imaginava um palácio mais modesto, seria a minha própria casa, apenas com um acréscimo: em todas as paredes haveria umas torneirinhas que despejariam guaraná no meu copo. Eu era louco por guaraná, ficava triste quando tomava um, confinado numa garrafa banal, que mal dava para encher um copo.</p>
+<p><sup>3</sup>Queria mais, e muito, daí que sonhava com torneiras em todas as paredes, bastava abri-las e o guaraná geladinho jorraria para matar a minha sede e me tontear de prazer.</p>
+<p><sup>4</sup>A injúria do tempo, somada ao desgaste dos anos, sepultou o delírio, mas fui fiel a ele, não tive outros pela vida afora. Esqueci a Bela e a Fera, o Palácio Encantado, as torneirinhas jorrando guaraná.</p>
+<p><sup>5</sup>Eis que, deixando de ler historinhas infantis, de repente descobri um sucedâneo, bem verdade que às avessas: a internet. Ela não me deslumbra como os contos de Grimm e Perrault; pelo contrário, me aterroriza, mas tem alguma coisa de encantado. Toda vez que abro a caixa postal, é como se abrisse a torneirinha daquele palácio que a memória não esqueceu, mas a vida demoliu.</p>
+<p><sup>6</sup>Não recebo o guaraná mágico para matar minha sede e me tontear de prazer. Recebo mensagens propondo regimes de emagrecimento, oferecem-me terrenos que não quero comprar e viagens que não pretendo fazer. Vez ou outra, pinga uma gota de afeto – mal dá para encher o copo e embromar a sede.</p>
+<p><sup>7</sup>Ouvi dizer que a internet está na Idade da Pedra, mais um pouco ela poderá me dar mais e melhor. Um dia abrirei o computador e terei o guaraná que não mereço.</p>
+<p style="font-size:12px;color:#6b6b70">CONY, Carlos Heitor. Crônicas para ler na escola. Rio de Janeiro: Objetiva, 2009. p.29-30. Adaptado.</p>`;
+
+const F = (a,b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+
+const Q = [
+/* ===== LÍNGUA PORTUGUESA ===== */
+{s:`O tema central desse texto, que faz referência ao conto A Bela e a Fera, pode ser resumido na seguinte frase:`,
+o:["A maturidade ameniza os devaneios da infância.","A internet promove mudanças em nosso cotidiano.","O encantamento provocado pela internet é ilusório.","A infância é uma fase da vida permeada de belos sonhos.","Os contos infantis são mais deslumbrantes que a internet."],c:0,
+e:`Gabarito oficial: A. O eixo da crônica é a trajetória do sonho infantil (o palácio com torneiras de guaraná) que “a injúria do tempo, somada ao desgaste dos anos, sepultou”: a vida adulta abranda o delírio da infância, que reaparece só de forma enfraquecida na internet. (B) e (C) tratam de pontos laterais — a internet é só o “sucedâneo” do sonho; (D) e (E) são ideias pontuais, não o tema central.`},
+
+{s:`Nesse texto, o fragmento do parágrafo 1 “havia solidão e silêncio” revela um sentimento de`,
+o:["decepção","indiferença","esperança","satisfação","conformismo"],c:3,
+e:`O fragmento está na lista das maravilhas do palácio (“Tinha tudo do bom e do melhor”): luzes que se acendem, mesa posta, solidão e silêncio, “ninguém enchia o saco dela”. Ali, solidão e silêncio são vantagens — expressam satisfação. Não há decepção, indiferença, esperança ou conformismo nesse trecho.`},
+
+{s:`Essa crônica é marcada pelo uso da linguagem informal, o que pode ser comprovado no seguinte trecho:`,
+o:["“Eu imaginava um palácio mais modesto” (parágrafo 2)","“Eu era louco por guaraná” (parágrafo 2)","“A injúria do tempo, somada ao desgaste dos anos, sepultou o delírio” (parágrafo 4)","“Ela não me deslumbra como os contos de Grimm e Perrault” (parágrafo 5)","“Recebo mensagens propondo regimes de emagrecimento” (parágrafo 6)"],c:1,
+e:`“Ser louco por” é expressão coloquial (gostar muito). As demais alternativas trazem construções neutras ou até formais/literárias (“A injúria do tempo... sepultou o delírio”), sem marcas de informalidade.`},
+
+{s:`No fragmento do parágrafo 2 “Eu era louco por guaraná, <b>ficava triste quando tomava um</b>”, o trecho destacado em negrito apresenta, em relação à informação explicitada na primeira oração, uma noção de`,
+o:["modo","tempo","oposição","intensidade","comparação"],c:2,
+e:`Há um contraste: ele era louco por guaraná, MAS ficava triste ao tomar um (pois a garrafa “mal dava para encher um copo”). A relação entre as orações é de oposição (equivale a “porém ficava triste”). O “quando” interno indica tempo apenas dentro do trecho, não a relação com a primeira oração.`},
+
+{s:`No trecho do parágrafo 2 “em todas as paredes <b>haveria</b> umas torneirinhas que <b>despejariam</b> guaraná no meu copo.”, as formas verbais destacadas em negrito expressam a noção de`,
+o:["dever","desejo","certeza","obrigação","necessidade"],c:1,
+e:`O futuro do pretérito (haveria, despejariam) está no contexto do palácio “imaginado” pelo narrador: expressa hipótese/desejo, algo sonhado, não real. Não há certeza, dever, obrigação ou necessidade.`},
+
+{s:`O termo “delírio”, empregado no parágrafo 4, retoma a ideia de`,
+o:["adorar histórias infantis.","ter tudo do bom e do melhor.","gostar muito de refrigerante.","jorrar guaraná de torneiras.","haver solidão e silêncio no palácio."],c:3,
+e:`“Sepultou o delírio” retoma o sonho descrito no parágrafo 3: torneiras em todas as paredes de onde jorraria guaraná geladinho. Esse é o “delírio” — a fantasia específica do narrador, não o gosto por refrigerante em si nem os detalhes do palácio da Fera.`},
+
+{s:`A frase no parágrafo 5 “Toda vez que abro a caixa postal, é como se abrisse a torneirinha daquele palácio que a memória não esqueceu, mas a vida demoliu” revela a dualidade existente entre`,
+o:["fartura e restrição","ilusão e realidade","desejo e renúncia","ambição e modéstia","urgência e morosidade"],c:1,
+e:`A memória guarda o palácio sonhado (ilusão); a vida o demoliu (realidade). Ao abrir o e-mail, ele revive a fantasia, mas encontra spam. A oposição é entre ilusão e realidade.`},
+
+{s:`No trecho do parágrafo 5 “Eis que, deixando de ler historinhas infantis, de repente descobri um <b>sucedâneo</b>, bem verdade que às avessas: a internet”, o vocábulo “sucedâneo” pode ser substituído, sem prejuízo de seu sentido no texto, por`,
+o:["imitação","ocupação","substituto","divertimento","acontecimento"],c:2,
+e:`Sucedâneo = aquilo que substitui outra coisa. A internet passou a ocupar o lugar das histórias encantadas — é um substituto (ainda que “às avessas”).`},
+
+{s:`De acordo com a norma-padrão da língua portuguesa, o emprego adequado da vírgula está plenamente atendido em:`,
+o:["Sempre senti um grande fascínio, pelo encantamento da internet.","Toda vez que imaginava o palácio dos contos sonhava, com viver um.","As fantasias acalentadas na infância, nos acompanham, ao longo da vida.","O palácio da Fera, ficava situado no alto de uma montanha, muito distante.","A internet, que ainda está na Idade da Pedra, promoverá grandes transformações no mundo."],c:4,
+e:`Em (E) as vírgulas isolam corretamente uma oração adjetiva explicativa. (A) separa o nome de seu complemento; (B) separa o verbo de seu complemento; (C) e (D) separam o sujeito do verbo — todos erros.`},
+
+{s:`De acordo com a norma-padrão da língua portuguesa, a concordância verbal está corretamente empregada na forma destacada em:`,
+o:["Antigamente, <b>haviam</b> muitos sonhos na infância de nossos filhos.","“A Bela e a Fera” <b>são</b> um conto infantil muito conhecido.","<b>Existe</b>, ainda, muitas crianças interessadas em contos de fadas.","<b>Faz</b> muitos anos que deixei de sonhar com príncipes e princesas.","<b>Procura-se</b> contadores de histórias para encantar futuros leitores."],c:3,
+e:`“Fazer” indicando tempo decorrido é impessoal e fica no singular: “Faz muitos anos”. Erros: (A) “haver” = existir é impessoal → “havia”; (B) título de obra no singular → “é”; (C) “existir” concorda com “crianças” → “Existem”; (E) voz passiva sintética → “Procuram-se contadores”.`},
+
+/* ===== MATEMÁTICA ===== */
+{s:`<b>Cerca de 36,7% dos aprovados no ITA estudaram em Fortaleza</b>
+<span class="quote">Um levantamento do Instituto Tecnológico de Aeronáutica (ITA) mostra que, nos vestibulares de 2012 a 2022, estudantes da capital cearense ocuparam 543 vagas, o que corresponde a cerca de 36,7% do total de vagas disponíveis. Fortaleza foi também a cidade que mais aprovou alunos em oito dos últimos 11 anos no ITA, um dos vestibulares mais difíceis do país.</span><span class="src">Disponível em: g1.globo.com. Acesso em: 3 fev. 2024. Adaptado.</span>Considerando-se o texto, o número total aproximado de vagas disponíveis, no período citado, é obtido por`,
+o:[F("543 · 100","36,7"),F("543 · 100","367"),F("543 · 100","0,367"),F("543 · 36,7","100"),F("543 · 367","100")],c:0,
+e:`Se 543 correspondem a 36,7% do total T: 0,367·T = 543 → T = 543/0,367 = (543·100)/36,7 ≈ 1.480 vagas. As demais expressões não equivalem a 543 ÷ 0,367.`},
+
+{s:`Três funcionários, F, G e H, trabalharam durante o mesmo número de horas, com uma produção de unidades por hora respectivamente igual a 6, 9 e 11. Ao todo, eles produziram 442 unidades.
+O número de unidades produzidas por G foi igual a`,
+o:["102","126","144","153","187"],c:3,
+e:`Em cada hora os três produzem 6 + 9 + 11 = 26 unidades. Horas: 442 ÷ 26 = 17. G produziu 9 × 17 = 153.`},
+
+{s:`O ingresso para um evento em um clube custou R$ 45,00 para todo o público, excetuando-se apenas os estudantes, a quem foram dados 40% de desconto. O evento teve um público pagante de 106 pessoas e arrecadou um total de R$ 4.410,00.
+Nesse evento, a soma dos algarismos do número de pessoas que pagaram ingresso sem desconto é igual a`,
+o:["16","15","14","13","12"],c:2,
+e:`Estudante paga 45 × 0,6 = R$ 27. Sendo x os pagantes inteiros: 45x + 27(106 − x) = 4410 → 18x + 2862 = 4410 → x = 86. Soma dos algarismos: 8 + 6 = 14.`},
+
+{s:`Em um determinado banco, atualmente, o investimento P conta com 6 vezes o número de clientes do investimento Q. Porém, anualmente, o número de clientes do investimento P decresce 8%, enquanto o do investimento Q cresce 14%.
+Supondo-se que essas taxas se mantenham, esses dois investimentos terão o mesmo número de clientes em um total de anos dado por`,
+o:[F("6 · log 1,14","log 0,92"),F("log 14","6 · log 8"),F("log 6","log 14 − log 8"),F("6","log 1,14 − log 0,92"),F("log 6","log 1,14 − log 0,92")],c:4,
+e:`P = 6q·(0,92)ⁿ e Q = q·(1,14)ⁿ. Igualando: 6·0,92ⁿ = 1,14ⁿ → 6 = (1,14/0,92)ⁿ → log 6 = n·(log 1,14 − log 0,92) → n = log 6 / (log 1,14 − log 0,92). (Logs na base 10.)`},
+
+{s:`Em uma confraternização de final de ano, os funcionários de um banco foram divididos em grupos de cinco funcionários, mas um único funcionário sobrou.
+Em uma nova tentativa, mas agora com exatamente a metade do número de funcionários, o número N (sendo N &lt; 5) de funcionários que sobrou foi igual a`,
+o:["4","3","2","1","0"],c:1,
+e:`Total T = 5k + 1 e precisa ser par (tem metade exata), então termina em 6: T = 10m + 6. Metade: 5m + 3 → resto 3 na divisão por 5. Ex.: T = 16 → metade 8 = 5 + 3.`},
+
+{s:`Considere (x₀, y₀, z₀) a solução do sistema linear
+<span class="sys">−2x + 2y + z = 3<br>x + y − 3z = 11<br>3x − y = 7</span>
+A soma x₀ + y₀ + z₀ é igual a`,
+o:["3","7","10","11","21"],c:2,
+e:`Da 3ª: y = 3x − 7. Na 1ª: −2x + 6x − 14 + z = 3 → z = 17 − 4x. Logo x + y + z = x + (3x − 7) + (17 − 4x) = 10 — independente do valor de x (que é 69/16).`},
+
+{s:`Uma senha será formada pelo sequenciamento aleatório de quatro letras escolhidas entre as letras A, E, O, Z, W e Y, sem repetições.
+Qual é a probabilidade de a senha formada ter duas vogais e duas consoantes ocupando posições intercaladas?`,
+o:[F(1,2),F(1,3),F(1,4),F(1,5),F(1,6)],c:3,
+e:`Total: 6·5·4·3 = 360 senhas. Favoráveis: padrão VCVC ou CVCV (2 padrões), cada um com 3·3·2·2 = 36 → 72. Probabilidade: 72/360 = 1/5.`},
+
+{s:`Em uma agência bancária, há 4 funcionários que atuam na gerência de atendimento ao cliente e 5 funcionários que atuam na gerência administrativa. Um grupo de 5 funcionários dessa agência deve ser formado para participar de uma reunião, atendendo-se à seguinte restrição: 2 atuando na gerência de atendimento ao cliente, e os 3 restantes, na gerência administrativa.
+Qual o número máximo de grupos diferentes que poderiam ser formados, atendendo-se a tal restrição?`,
+o:["12","24","60","120","720"],c:2,
+e:`Ordem não importa → combinações. C(4,2) × C(5,3) = 6 × 10 = 60 grupos.`},
+
+{s:`Considere válidas as seguintes igualdades:
+(1,21)³ = ((1,1)²)³ = (1,1)⁶ = 1,772
+Tais igualdades justificam o fato de serem equivalentes as taxas de juros compostos`,
+o:["10% ao mês, 21% ao bimestre e 77,2% ao semestre","10% ao mês, 21% ao trimestre e 77,2% ao semestre","10% ao semestre, 21% ao trimestre e 77,2% ao ano","1% ao mês, 2,1% ao bimestre e 7,72% ao semestre","1% ao mês, 2,1% ao trimestre e 7,72% ao semestre"],c:0,
+e:`1,1² = 1,21: 10% ao mês por 2 meses = 21% ao bimestre. 1,21³ = 1,1⁶ = 1,772: 3 bimestres = 6 meses = 77,2% ao semestre. As demais trocam os períodos ou usam fatores errados (1% → 1,01, não 1,1).`},
+
+{s:`No ano de 2023, um videogame foi lançado com um preço especial de lançamento. Ao longo do ano, no entanto, devido à demanda, o preço sofreu dois aumentos de 25% em regime composto. Em janeiro de 2024, o preço desse videogame, por causa de uma promoção, foi igualado ao seu preço especial de lançamento no ano de 2023.
+O desconto dado nessa promoção foi de`,
+o:["31%","36%","50%","56%","64%"],c:1,
+e:`Preço 100 → 125 → 156,25. Voltar a 100: desconto = 56,25/156,25 = 0,36 = 36%. (Fator: 1/1,5625 = 0,64.)`},
+
+/* ===== CONHECIMENTOS BANCÁRIOS ===== */
+{s:`O Banco Central do Brasil, em 31 de janeiro de 2024, publicou a seguinte nota:
+<span class="quote">Considerando a evolução do processo de desinflação, os cenários avaliados, o balanço de riscos e o amplo conjunto de informações disponíveis, o Copom decidiu reduzir a taxa básica de juros em 0,50 ponto percentual, para 11,25% a.a., e entende que essa decisão é compatível com a estratégia de convergência da inflação para o redor da meta ao longo do horizonte relevante, que inclui o ano de 2024 e, em grau maior, o de 2025. Sem prejuízo de seu objetivo fundamental de assegurar a estabilidade de preços, essa decisão também implica suavização das flutuações do nível de atividade econômica e fomento do pleno emprego.</span>Manter a inflação sob controle, próxima à meta, é o principal objetivo da política monetária sob a responsabilidade do Banco Central do Brasil (BCB).
+Com relação à política monetária, o Comitê de Política Monetária (Copom), mencionado na nota acima,`,
+o:["se reúne oito vezes ao ano para definir a meta para a taxa básica de juros da economia (Selic) e é composto pelo presidente e pelos diretores do BCB.","se reúne a cada 45 dias para definir a meta para a taxa de inflação (IPCA) e a taxa básica de juros da economia (Selic).","define as metas para inflação (IPCA), o nível de atividade (PIB) e o emprego, a partir das quais é definida a taxa básica de juros da economia (Selic).","define em suas reuniões o quanto de moeda o governo pode emitir, de acordo com a meta de inflação (IPCA).","define a taxa básica de juros da economia (Selic) e é composto pelo presidente do BCB, pelo Ministro da Fazenda e pelo Ministro do Planejamento."],c:0,
+e:`O Copom é formado pelo presidente e pelos diretores do BCB e se reúne 8 vezes por ano para fixar a meta da Selic. A meta de inflação é definida pelo CMN, não pelo Copom (B, C). O Copom não define emissão de moeda (D) e não tem ministros na composição — ministros integram o CMN (E).`},
+
+{s:`As instituições financeiras federais, tais como o BNDES, o Banco do Brasil (BB), a Caixa Econômica Federal (CEF), o Banco do Nordeste do Brasil (BNB) e o Banco da Amazônia (Basa) são algumas das instituições mais importantes do sistema financeiro brasileiro.
+A importância dessas instituições está diretamente relacionada à sua típica atuação em atividades em que o setor privado pouco atua, como a de`,
+o:["desenvolver tecnologias disruptivas e introduzi-las no mercado financeiro.","fornecer empréstimo em última instância às demais instituições financeiras.","executar as diretrizes da política monetária, de acordo com as metas do Banco Central do Brasil.","prover financiamento de longo prazo, visando ao fomento do desenvolvimento econômico.","financiar os programas de distribuição de renda, como o Bolsa Família."],c:3,
+e:`Bancos públicos federais suprem a lacuna do crédito de longo prazo (infraestrutura, rural, regional, habitacional), pouco ofertado pelo setor privado. Emprestador de última instância e execução da política monetária são funções do BCB (B, C); inovação disruptiva é típica de fintechs (A); o Bolsa Família é financiado pelo Orçamento da União, não pelos bancos (E).`},
+
+{s:`Na estrutura do Sistema Financeiro Nacional (SFN), o Conselho Monetário Nacional (CMN) é um órgão normativo, responsável pela formulação das políticas de moeda e crédito, enquanto o Banco Central do Brasil (BCB) e a Comissão de Valores Mobiliários (CVM) são entidades supervisoras que garantem o cumprimento das regras e normas estabelecidas pelo CMN.
+Com relação às atribuições das entidades supervisoras do SFN, verifica-se que a(o)`,
+o:["CVM é responsável pela fiscalização dos bancos e caixas econômicas.","CVM é responsável pela livre concorrência entre as instituições do SFN.","BCB executa as políticas monetária, cambial e de crédito.","BCB decide a meta para a inflação e estabelece as diretrizes para o câmbio.","BCB supervisiona e disciplina a Bolsa de Valores e a Bolsa de Mercadorias e Futuros."],c:2,
+e:`O BCB é o executor das políticas monetária, cambial e de crédito definidas pelo CMN. Fiscalizar bancos é do BCB, não da CVM (A); a CVM regula o mercado de valores mobiliários (B); a meta de inflação e as diretrizes cambiais são do CMN (D); bolsas são supervisionadas pela CVM (E).`},
+
+{s:`O trecho a seguir faz parte do artigo “Novas Tecnologias e as fintechs: o que há de novo no front”, de Luiz Macahyba, publicado no site do Observatório do Sistema Financeiro, em 03/11/2021.
+<span class="quote">[...], as discussões acerca do impacto das novas tecnologias – Inteligência Artificial, Aprendizado de Máquina, Computação em Nuvens, entre outras – na “linha de produção” do setor financeiro precisam envolver, no mínimo, reguladores, agentes de mercado e o meio acadêmico. É evidente o fato de que cada um dos grupos citados acima tem percepções distintas entre si acerca deste fenômeno.</span>A difusão de tecnologias disruptivas no mercado financeiro traz não só novas oportunidades de negócios, mas também novos desafios para reguladores, agentes de mercado e acadêmicos, como mencionado no texto acima.
+Nesse contexto dos bancos na era digital, os órgãos reguladores devem atuar para`,
+o:["impedir que as novas tecnologias eliminem as formas tradicionais de realizar transações no mercado.","evitar assimetria regulatória entre os novos entrantes no mercado e as instituições bancárias tradicionais.","eliminar os riscos de fraude que as transações digitais trazem para os usuários, através de garantias como as do Fundo Garantidor de Crédito.","garantir as parcelas de mercado das instituições bancárias que não conseguem aderir às inovações.","limitar o uso da inteligência artificial nas operações de concessão de crédito, evitando o aumento da inadimplência."],c:1,
+e:`O papel do regulador é garantir condições equilibradas (“mesmo risco, mesma regra”), evitando assimetria regulatória entre fintechs e bancos tradicionais. Não cabe a ele barrar a inovação (A, E), proteger fatia de mercado (D) nem “eliminar” fraudes — e o FGC cobre depósitos em caso de quebra, não fraudes (C).`},
+
+{s:`O projeto de Open Finance é uma ampliação do Open Banking, cujo nome foi modificado para indicar maior abrangência, para além de produtos e serviços tradicionais, oferecendo diversas soluções para os clientes de instituições financeiras.
+Através do Open Finance, o cliente pode`,
+o:["comparar serviços e tarifas entre instituições financeiras.","analisar os produtos e serviços contratados pelos demais clientes.","acompanhar as transações financeiras de familiares e amigos, desde que sejam autorizadas pelos envolvidos.","realizar transações com instituições financeiras além daquelas autorizadas pelo Banco Central do Brasil.","contratar produtos e serviços de instituições que não estão sujeitas à regulação do Banco Central do Brasil."],c:0,
+e:`O Open Finance permite compartilhar os próprios dados (com consentimento) e comparar produtos, serviços e tarifas entre instituições participantes. Não dá acesso a dados de outros clientes (B, C) e só envolve instituições autorizadas/reguladas pelo BCB (D, E).`},
+
+{s:`Considere o texto abaixo, publicado pelo Banco Central do Brasil.
+<span class="quote">Fintechs são empresas que introduzem inovações nos mercados financeiros por meio do uso intenso de tecnologia, com potencial para criar novos modelos de negócios. [...] Podem ser autorizadas a funcionar no país dois tipos de fintechs de crédito [...]: a Sociedade de Crédito Direto (SCD) e a Sociedade de Empréstimo entre Pessoas (SEP), cujas operações constarão do Sistema de Informações de Créditos (SCR).</span>Com relação aos dois tipos de fintechs de crédito mencionados no texto acima, considere as seguintes afirmativas:
+I - A Sociedade de Empréstimo entre Pessoas realiza operações de intermediação financeira entre credores e devedores.
+II - A Sociedade de Empréstimo entre Pessoas se caracteriza pela oferta de crédito por meio de recursos próprios da instituição.
+III - A Sociedade de Crédito Direto está autorizada a captar recursos diretamente do público para concessão de crédito.
+IV - A Sociedade de Crédito Direto oferece a infraestrutura eletrônica para conectar credores e tomadores de empréstimo.
+É correto o que se afirma em:`,
+o:["I, apenas","I e III, apenas","II e III, apenas","III e IV, apenas","II, III e IV, apenas"],c:0,
+e:`I correta: a SEP faz intermediação (peer-to-peer) entre credores e devedores. II errada: quem usa capital próprio é a SCD. III errada: a SCD é vedada de captar recursos do público. IV errada: a plataforma que conecta credores e tomadores é a SEP. Logo, só I.`},
+
+{s:`O blockchain é uma tecnologia de registro distribuído que facilita o armazenamento, a validação e o rastreamento de informações em um “livro contábil” eletrônico.
+A tecnologia do blockchain é caracterizada por registros`,
+o:["centralizados e privados","acessíveis a não membros da rede autorizada","mutáveis e reversíveis","ocultos aos demais membros da rede autorizada","cronológicos, imutáveis e transparentes"],c:4,
+e:`Blockchain encadeia blocos em ordem cronológica; cada bloco referencia o anterior (hash), o que torna os registros imutáveis, e todos os membros da rede veem o histórico (transparência). É descentralizado (não A), não mutável (não C) e não oculto aos membros (não D).`},
+
+{s:`O Banco Central do Brasil, em publicação no dia 30 de abril de 2020, fez saber que
+<span class="quote">Financeiras poderão emitir CDB: os investidores que almejam ter Certificados de Depósitos Bancários (CDB) na carteira têm agora uma opção a mais. O Conselho Monetário Nacional (CMN) autorizou as sociedades de crédito, financiamento e investimento (financeiras) a emitir CDB. [...]</span>O CDB tem como característica o fato de ser um investimento`,
+o:["de longo prazo, com liquidez apenas no vencimento.","de renda fixa, oferecido ao público como forma de o governo captar recursos.","de renda variável, em que o investidor não tem retornos previsíveis ou fixos.","sobre o qual só incide Imposto de Renda nas aplicações com duração inferior a 30 dias.","garantido pelo Fundo Garantidor de Crédito para valores até R$ 250.000,00 por CPF e instituição financeira."],c:4,
+e:`CDB tem cobertura do FGC até R$ 250 mil por CPF/CNPJ por instituição. Pode ter liquidez diária (não A); é emitido por bancos/financeiras, não pelo governo (B); é renda fixa (C); IR incide em qualquer prazo, pela tabela regressiva — IOF é que incide antes de 30 dias (D).`},
+
+{s:`Ao final de 2020, o Banco Central do Brasil lançou o Sistema de Pagamentos Instantâneos, o PIX, que é um meio de pagamento alternativo aos meios de pagamento tradicionais como a TED e o DOC, tendo sido o último descontinuado em janeiro de 2024.
+Em comparação à TED, o PIX`,
+o:["é gratuito tanto para pessoas físicas quanto jurídicas, recebedoras ou pagadoras.","é processado no mesmo dia, enquanto a operação de TED é liquidada no dia seguinte.","requer menos informações para a realização da transação.","tem limite máximo de valores estabelecido pelo Banco Central do Brasil.","tem mecanismos e medidas de segurança pouco robustos, pois seu custo é mais baixo."],c:2,
+e:`Com uma chave (CPF, e-mail, celular, aleatória) ou QR Code o PIX dispensa banco, agência, conta etc. — requer menos dados que a TED. Pode ser cobrado de PJ (A); a TED também liquida no mesmo dia (B); o BCB não fixa limite máximo, os limites são das instituições (D); a segurança é robusta (E).`},
+
+{s:`O sistema de intermediação financeira composto por instituições e atividades fora do sistema bancário tradicional e sujeitas a pouca ou nenhuma regulação é chamado de`,
+o:["Open Banking","Shadow Banking","Mobile Banking","Fintechs","Startups"],c:1,
+e:`Shadow Banking (“sistema bancário paralelo/sombra”) é a intermediação de crédito feita fora do sistema bancário tradicional, com pouca ou nenhuma regulação. Open/Mobile Banking são serviços regulados; fintechs e startups são tipos de empresa, não o sistema em si.`},
+
+{s:`As cadernetas de poupança ou depósitos de poupança são um investimento de baixo risco tradicional no Brasil, com alta liquidez e movimentação praticamente à vista.
+A remuneração dos depósitos de poupança`,
+o:["é dada pela Taxa Referencial (TR) e independe da meta da Taxa Selic.","é dada pela Taxa Referencial (TR), mais correção monetária.","é creditada semestralmente, de acordo com a Taxa Referencial (TR).","acompanha o IPCA e a Taxa DI.","tem uma parcela que depende da meta da Taxa Selic."],c:4,
+e:`Poupança = TR + juros adicionais, e esses juros dependem da meta Selic: 0,5% a.m. se Selic > 8,5% a.a.; ou 70% da Selic se ≤ 8,5%. Logo não independe da Selic (A); a TR já é a correção (B); o crédito é mensal, no aniversário (C); não segue IPCA/DI (D).`},
+
+{s:`Nas sociedades capitalistas modernas, a produção e a comercialização de bens e serviços é um processo complexo, que envolve amplos mercados futuros e à vista, que não teriam se desenvolvido sem a monetização das economias. A existência de tais mercados futuros e à vista exige que a moeda desempenhe uma função de reserva de valor.
+A moeda se torna uma reserva de valor quando`,
+o:["é durável, difícil de falsificar, manuseável e transportável, com baixo custo de carregamento.","é amplamente aceita como intermediária, permitindo que compras e vendas sejam feitas em datas diferentes.","possui lastro em metais preciosos, como o ouro, ou em moedas internacionais fortes, como o dólar.","dá ao seu detentor a possibilidade de retê-la por longos períodos, sem temer perdas.","permite estabelecer a medida monetária das transações, tanto à vista quanto a prazo."],c:3,
+e:`Reserva de valor = guardar a moeda ao longo do tempo sem perder poder de compra. (A) lista características físicas da moeda; (B) descreve meio de troca; (E) descreve unidade de conta; (C) lastro não é requisito — moedas atuais são fiduciárias.`},
+
+{s:`Em uma agência bancária, um senhor decide abrir uma conta-corrente. Em consulta ao gerente, o senhor demonstra interesse em conhecer as tarifas associadas à manutenção da conta e explica que está muito acostumado a pagar as despesas em dinheiro e a imprimir extratos no caixa eletrônico em suas caminhadas matinais. O gerente, ciente da importância de oferecer informações claras e transparentes, explica detalhadamente as tarifas aplicáveis, levando em consideração as necessidades específicas do cliente.
+O gerente explicou-lhe que a conta de depósitos à vista apresenta diversas gratuidades mensais, conforme as regras do Banco Central do Brasil, tais como`,
+o:["transferências via TED e cheques ilimitados","fornecimento de cartão de crédito e extratos ilimitados","fornecimento de cartão com função débito e folhas de cheque sem limite","saques ilimitados em guichê de caixa ou em terminal de autoatendimento","quatro saques em guichê de caixa ou em terminal de autoatendimento e dois extratos mensais"],c:4,
+e:`Os serviços essenciais gratuitos (Res. CMN 3.919/2010) incluem: cartão de débito, 10 folhas de cheque/mês (se elegível), 4 saques/mês, 2 transferências entre contas da mesma instituição, 2 extratos/mês e consultas pela internet. Nada é “ilimitado” (A, C, D) e cartão de crédito não é serviço essencial (B).`},
+
+{s:`Um jovem, ao solicitar uma recomendação para realizar seu primeiro investimento, recebeu a seguinte recomendação do gerente: aplicar em um instrumento financeiro do mercado brasileiro de baixo risco, com taxa pré-fixada, coberto pelo Fundo Garantidor de Crédito (FGC) e emitido por uma cooperativa de crédito. O gerente pontuou ainda que os rendimentos não eram isentos de Imposto de Renda e que o instrumento poderia ser rescindido em caráter excepcional, desde que houvesse concordância com a instituição depositária, com o valor investido sendo devolvido sem os juros.
+Considerando-se as informações apresentadas, depreende-se que o gerente indicou um(a)`,
+o:["Certificado de Depósito Bancário (CDB)","Recibo de Depósito Bancário (RDB)","fundo de renda fixa","fundo de ações","Letra de Crédito do Agronegócio (LCA)"],c:1,
+e:`O RDB é um título intransferível (não negociável), emitido também por cooperativas de crédito, coberto pelo FGC, tributado pelo IR, e só resgatável antes do vencimento excepcionalmente, com acordo. O CDB é transferível; fundos não têm FGC; a LCA é isenta de IR para PF.`},
+
+{s:`Questões contemporâneas de ética empresarial abarcam o combate à corrupção e à lavagem de dinheiro, principalmente, em instituições bancárias em que a ligação se torna complexa e multifacetada.
+Nesse sentido, o compromisso com a implementação, aplicação e efetividade das políticas e procedimentos de integridade no Banco do Nordeste do Brasil cabem à(ao)`,
+o:["alta administração","auditoria independente","auditoria interna","conselho fiscal","gestor de riscos, controles e integridade"],c:0,
+e:`Pelo programa de integridade do BNB (e pelo princípio do “tone at the top” da Lei Anticorrupção), o comprometimento com a implementação, aplicação e efetividade das políticas de integridade é da alta administração. Auditorias e conselho fiscal avaliam/fiscalizam; o gestor de riscos apoia, mas o compromisso é da cúpula.`},
+
+{s:`Um fundo apresenta a seguinte política de investimento: 75% em títulos públicos, 20% em câmbio, 5% em ações e utilização esporádica de derivativos, tanto para alavancagem quanto para proteção da carteira. Sua estratégia é Long Short: livro de posições compradas e vendidas em ações, com exposição neutra ao mercado, e a parcela que é mantida em caixa, aplicada no CDI. Por fim, em intervalos de seis meses, esse fundo está sujeito ao come-cotas.
+Considerando-se as informações apresentadas, constata-se que as características apresentadas são as de um fundo`,
+o:["cambial","multimercado","de ações","de renda fixa","de participações imobiliárias"],c:1,
+e:`Mistura de várias classes (juros, câmbio, ações), uso de derivativos e estratégia Long Short são marcas do fundo multimercado. Cambial exigiria ≥ 80% em câmbio; ações ≥ 67% em ações; renda fixa ≥ 80% em renda fixa (aqui 75%).`},
+
+{s:`Em uma agência bancária, o gerente apresenta à cliente um plano de capitalização, que envolve depósitos periódicos com correção por taxa de juros contratual. Ele destaca também a oportunidade de participar de sorteios de prêmios em dinheiro como um benefício adicional. A cliente, que enfrenta dificuldades em poupar e planeja comprar um produto em seis meses, considera essa modalidade como uma forma de economizar de forma disciplinada para o alcance de seus objetivos financeiros.
+Considerando-se as necessidades específicas da cliente, foi recomendado um título de capitalização na modalidade`,
+o:["popular","tradicional","incentivo programado","compra programada","filantropia premiável"],c:3,
+e:`A modalidade compra programada é voltada a quem quer acumular recursos para adquirir um bem ou serviço definido, com sorteios no período. Tradicional foca em guardar dinheiro sem objetivo de compra; popular foca em sorteio; incentivo é atrelado a promoções comerciais; filantropia cede o resgate a entidades.`},
+
+{s:`Uma gerente de um banco com atuação em diversos estados brasileiros e diferentes culturas tem sua principal atividade relacionada a revisar as políticas de conduta e ética da instituição.
+Levando-se em conta a natureza do documento e a multicultura da atuação do banco, ao revisar essas políticas, a gerente precisa considerar que`,
+o:["as diferenças éticas empobrecem o desenvolvimento institucional.","a sede do banco deve revisar e aprovar as políticas de conduta e ética para refletir a realidade da sede.","as ações devem ser cotidianas, com treinamentos comportamentais e palestras, e contínua revisão de suas políticas.","a ética empresarial é estabelecida na fundação da empresa, o que afasta a necessidade de uma revisão geral.","o home office (trabalho remoto) afasta a necessidade de revisão das políticas, devido ao distanciamento das relações."],c:2,
+e:`Ética empresarial é prática contínua: exige treinamentos, comunicação e revisão periódica das políticas. A diversidade enriquece (não A); a política deve refletir toda a instituição, não só a sede (B); ética não é estática (D) e o trabalho remoto não dispensa revisão (E).`},
+
+{s:`Uma nova funcionária do Banco do Nordeste do Brasil testemunhou um colega aceitando suborno de um cliente para acelerar a aprovação de um empréstimo.
+Nesse caso, conforme o Código de Conduta Ética e Integridade desse banco, a conduta do funcionário, totalmente em desacordo com as normas éticas pertinentes, deve ser avaliada pela`,
+o:["Comissão de Ética","auditoria independente","Comissão de Controles Internos e Compliance","Presidência","supervisora direta"],c:0,
+e:`Pelo Código de Conduta Ética e Integridade do BNB, desvios éticos de funcionários são apurados e avaliados pela Comissão de Ética. Auditoria, compliance, presidência e chefia imediata não são as instâncias definidas para julgar a conduta ética.`},
+
+{s:`Um jovem procura orientação sobre planejamento de aposentadoria em uma agência bancária. Com uma renda estável, ele expressa preocupação sobre suas economias e investimentos. O gerente, reconhecendo sua determinação, oferece orientações personalizadas com base no perfil financeiro e objetivos, discutindo opções como o Plano Gerador de Benefícios Livres (PGBL) e o Vida Gerador de Benefícios Livres (VGBL), destacando suas características e benefícios para a aposentadoria.
+Nesse contexto, o gerente deverá orientar o cliente no sentido de que, no caso de escolha do`,
+o:["VGBL, utilizando o modelo completo de Declaração de Ajuste Anual do Imposto de Renda, ele poderá deduzir as contribuições do respectivo exercício de sua renda bruta anual.","VGBL, ele será tributado pelo Imposto de Renda sobre o valor total a ser resgatado ou recebido sob a forma de renda; como consequência, o investimento tende a apresentar maior retorno.","PGBL, utilizando o modelo completo de Declaração de Ajuste Anual do Imposto de Renda, ele poderá deduzir as contribuições do respectivo exercício, no limite máximo de 12% de sua renda bruta anual.","PGBL, ele será tributado mensalmente pelo Imposto de Renda, apenas sobre os rendimentos; como consequência, o investimento tende a apresentar menor retorno.","VGBL, por ser restrito a investir em fundos de renda fixa, ele terá maior segurança no longo prazo, contudo o retorno será menor."],c:2,
+e:`PGBL permite deduzir até 12% da renda bruta tributável na declaração completa; no resgate o IR incide sobre o valor total. VGBL não permite dedução (A) e é tributado só sobre os rendimentos (B); PGBL não é tributado mensalmente (D); VGBL pode investir em renda variável (E).`},
+
+{s:`O Banco do Nordeste do Brasil deu passos importantes em sua jornada ASG (Ambiental, Social e Governança), entre os quais se encontra a implantação da sua nova Política de Responsabilidade Social, Ambiental e Climática (PRSAC).
+Dessa forma, a Estratégia ASG do Banco do Nordeste do Brasil baseia-se em dois eixos de atuação, que são:`,
+o:["avaliar o grau de aderência das ações implementadas à PRSAC e propor recomendações de aperfeiçoamento.","promover a inovação social e tecnológica para o semiárido brasileiro e adotar mecanismos para prevenção ao desmatamento ilegal nos projetos com financiamentos.","gerir a operação empresarial do banco de forma eficiente e responsável e propor recomendações para a agenda ASG.","contribuir com medidas de impacto positivo e mitigar os impactos negativos de sua área de atuação em bases social, ambiental e climática sustentáveis.","apoiar a sustentabilidade social e ambiental e a transição para uma economia de baixo carbono e operar empresarialmente de forma ecoeficiente e socialmente responsável."],c:4,
+e:`A Estratégia ASG do BNB tem dois eixos: (1) “negócios” — apoiar a sustentabilidade e a transição para economia de baixo carbono (financiamento); e (2) “operação” — operar de forma ecoeficiente e socialmente responsável. As demais alternativas descrevem ações ou atribuições pontuais, não os dois eixos.`},
+
+{s:`O gerente de um banco está realizando uma reunião com uma cliente, que está interessada em investir uma quantia significativa de dinheiro para um horizonte de um ano. Os produtos apresentados e a rentabilidade bruta total estão discriminados na Tabela a seguir:
+<table class="t"><tr><th>Opções de investimento</th><th>Rentab. bruta total</th></tr>
+<tr><td>Certificado de Depósito Bancário (CDB)</td><td>12,00%</td></tr>
+<tr><td>Letra de Crédito do Agronegócio (LCA)</td><td>9,50%</td></tr>
+<tr><td>Letra de Crédito Imobiliário (LCI)</td><td>8,70%</td></tr>
+<tr><td>Fundo de Investimento</td><td>11,00%</td></tr>
+<tr><td>Poupança</td><td>7,00%</td></tr></table>Considerando-se as informações apresentadas e o fato de que a cliente irá resgatar no vencimento, ou seja, em um ano (365 dias), qual dos produtos apresenta maior rentabilidade líquida total ao ser ponderado pelo Imposto de Renda pessoa física?`,
+o:["CDB","LCA","LCI","Fundo de investimento","Poupança"],c:0,
+e:`Com 365 dias a alíquota é 17,5% (faixa de 361 a 720 dias). CDB: 12% × 0,825 = 9,90%. Fundo: 11% × 0,825 = 9,075%. LCA (9,5%), LCI (8,7%) e Poupança (7%) são isentas. Maior líquido: CDB, 9,90%.`},
+
+{s:`Um novo funcionário do Banco do Nordeste do Brasil reflete sobre a relação entre sustentabilidade e sua atividade bancária como analista e sobre como as práticas socioambientais poderiam ser integradas ao setor financeiro.
+Nesse caso, ele pode se valer da política de responsabilidade socioambiental do Banco do Nordeste do Brasil, que define como diretriz`,
+o:["incorporar critérios sociais ao processo de análise e concessão de financiamentos.","desenvolver produtos financeiros complexos para dificultar a avaliação de riscos por parte dos clientes na concessão de financiamentos.","negar a colaboração com iniciativas governamentais ou da sociedade civil para mitigar os riscos socioambientais, por não ser responsabilidade do banco.","incorporar critérios econômico-financeiros ao processo de análise e concessão de financiamentos.","financiar linhas de crédito voltadas para a promoção da inovação."],c:0,
+e:`A política de responsabilidade socioambiental tem como diretriz incorporar critérios sociais (e ambientais) à análise e concessão de crédito. (B) e (C) contrariam a própria ideia de responsabilidade; (D) critérios econômico-financeiros não são diretriz socioambiental; (E) inovação não é o foco da diretriz.`},
+
+{s:`O sistema de pagamentos brasileiro é composto por dois segmentos: infraestruturas do mercado financeiro (IMF) e arranjos de pagamento. O segmento de arranjos de pagamento compreende os conjuntos de regras e de procedimentos que disciplinam a prestação de determinados serviços de pagamento ao público. Além dos arranjos de pagamento, esse segmento inclui os instituidores desses arranjos e seus participantes, que podem ser instituições financeiras ou instituições de pagamento.
+Nesse caso, as instituições de pagamento podem`,
+o:["conceder empréstimos.","disponibilizar conta bancária.","disponibilizar conta poupança.","carregar os cartões de vale-refeição.","emitir papel-moeda."],c:3,
+e:`Instituições de pagamento (ex.: emissoras de moeda eletrônica/pré-pago) podem fazer aportes em cartões pré-pagos como vale-refeição. Elas NÃO podem conceder empréstimos, abrir conta bancária/corrente ou poupança (atividades de instituições financeiras), e emitir papel-moeda é exclusivo do BCB.`},
+
+{s:`Um cliente liga para o gerente do banco, que lhe vendeu um seguro de automóvel, buscando esclarecimentos sobre os prejuízos não indenizáveis, conforme as condições gerais do plano de seguro adquirido.
+O gerente respondeu que o prejuízo excluído das condições gerais é aquele relacionado ao`,
+o:["motor, por falta de óleo de lubrificação","veículo, em decorrência de roubo","motor, em decorrência de colisão","veículo, por incêndio da parte elétrica","motor, em decorrência de furto"],c:0,
+e:`Danos ao motor por falta de óleo decorrem de desgaste/falta de manutenção — risco excluído das condições gerais. Roubo, furto, colisão e incêndio são riscos cobertos tipicamente pelo seguro de automóvel.`},
+
+{s:`Analise as seguintes situações de funcionários do Banco do Nordeste do Brasil:
+• P aceitou um brinde sem valor comercial, entregue uma única vez ao ano, a título de propaganda, de um cliente do banco.
+• M aceitou uma hospedagem de um colega de trabalho do banco, mas de outro setor, com o intuito de uma troca de favores futuros.
+• J aceita todos os meses um brinde sem valor comercial, a título de divulgação habitual de um cliente do banco.
+• R aceita o recebimento de remuneração por terceiros para palestrar em congressos de natureza acadêmica de que participa, por interesse institucional.
+Considerando-se as informações apresentadas e segundo o Código de Conduta Ética e Integridade do Banco do Nordeste do Brasil, quem violou o código do banco?`,
+o:["P, apenas","M e J, apenas","M e R, apenas","P, M e J, apenas","M, J e R, apenas"],c:4,
+e:`P agiu corretamente: brinde sem valor comercial, eventual, como propaganda, é permitido. M violou (vantagem visando troca de favores). J violou: o brinde é permitido só se não for habitual — receber todo mês desvirtua. R violou: em evento de interesse institucional, não pode receber remuneração de terceiros. Logo, M, J e R.`},
+
+{s:`O canal de denúncias desempenha um papel importante na melhoria dos controles internos de uma organização. Ao receber e investigar denúncias, as empresas podem identificar lacunas nos processos internos e implementar medidas corretivas para fortalecer os controles, reduzindo assim o risco de ocorrência de irregularidades futuras. Isso contribui para uma gestão mais eficaz dos riscos e para a proteção da reputação e dos interesses da organização.
+Nesse sentido, dentre os preceitos do Código de Conduta Ética e Integridade do Banco do Nordeste do Brasil, consta o de`,
+o:["restringir as denúncias às partes externas do Banco do Nordeste do Brasil.","restringir as denúncias aos funcionários internos do Banco do Nordeste do Brasil.","garantir o anonimato do denunciante, se desejado, para fornecer proteção contra atos de retaliação.","exigir que todas as denúncias sejam apresentadas diretamente à alta administração do Banco do Nordeste do Brasil.","promover punições severas para os infratores, como forma de dissuasão para futuras infrações."],c:2,
+e:`O canal de denúncias é aberto a públicos internos e externos e garante anonimato e proteção contra retaliação. Não se restringe a um público (A, B), não exige envio à alta administração (D) e o preceito não é “punição severa” (E), mas apuração com proporcionalidade.`},
+
+{s:`Um comerciante, que havia comprado passagens aéreas em um site especializado, foi surpreendido ao receber e-mail em que era parabenizado pela compra de dois bilhetes para determinada cidade, que não era o seu destino, sendo certo que não comprou tais passagens e sim outras. Pelo texto da mensagem, pôde observar que o cartão de crédito usado na transação não foi o seu. Intrigado, enviou e-mail à empresa afirmando que não havia feito a compra dos bilhetes e requereu que fosse cancelado o pedido em seu nome. Posteriormente, recebeu novo e-mail, dessa vez da empresa de aviação civil, para que avaliasse a viagem, sendo certo que não viajou para a cidade apontada. Verificou, pelo texto das duas mensagens recebidas, que as empresas estavam de posse de seu nome, CPF e endereço eletrônico. Diante desses fatos, ingressou com ação indenizatória, por danos morais, contra as duas empresas que lhe remeteram os e-mails, alegando furto de dados pessoais e ofensa ao artigo 5º, II, da LGPD, que dispõe:
+<span class="quote">para fins desta lei considera-se [...] dado pessoal sensível: dado pessoal sobre origem racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou a organização de caráter religioso, filosófico ou político, dado referente à saúde ou à vida sexual, dado genético ou biométrico, quando vinculado a uma pessoa natural.</span>Após análise desse caso, verifica-se que, com base na Lei nº 13.709, de 14 de agosto de 2018, a proposta de ação de indenização`,
+o:["procede apenas em face da primeira empresa, que supostamente havia vendido os bilhetes aéreos.","procede apenas em face da segunda empresa, que supostamente realizou o voo tendo o autor da ação como passageiro.","procede em face de ambas as empresas, uma vez que o nome e o CPF do demandante são dados privados.","não procede em face de ambas as empresas, uma vez que não foram divulgados dados sensíveis.","não procede em face de ambas as empresas, porque os dados não foram utilizados em nenhuma fraude."],c:3,
+e:`O autor fundamentou o pedido no art. 5º, II (dados sensíveis). Nome, CPF e e-mail são dados pessoais comuns, não sensíveis — logo, com esse fundamento, a ação não procede contra nenhuma das empresas (entendimento alinhado ao STJ, que exige prova do dano para vazamento de dados comuns). (E) erra o motivo: houve uso em compra indevida.`},
+
+{s:`PIX é o pagamento instantâneo brasileiro. É o meio de pagamento criado pelo Banco Central do Brasil em que os recursos são transferidos entre contas em poucos segundos, a qualquer hora ou dia.
+O PIX é realizado, exclusivamente, a partir de uma`,
+o:["conta-corrente","conta de pagamento pré-paga ou conta-poupança","conta-corrente ou conta-poupança","conta-corrente ou conta de pagamento pré-paga","conta-corrente, conta-poupança ou conta de pagamento pré-paga"],c:4,
+e:`O PIX pode ser feito a partir de conta-corrente, conta-poupança ou conta de pagamento pré-paga (transacional). As outras alternativas omitem algum desses três tipos.`},
+
+{s:`A Lei nº 12.846, de 1º de agosto de 2013, também conhecida como Lei Anticorrupção, foi promulgada para ampliar e fortalecer, no ordenamento brasileiro, os mecanismos de combate administrativo e judicial a comportamentos “contra a Administração Pública”.
+Nesse sentido, a`,
+o:["instância administrativa de combate à corrupção subsidia a judicial, que é a única capaz de impor sanções efetivas ao corruptor.","responsabilização se realiza no âmbito administrativo e no âmbito judicial, sem prejuízo de medidas adicionais fixadas em outras esferas.","lei subordina a apuração judicial das infrações nela descritas ao anterior processo administrativo.","lei prevê a responsabilização subjetiva, administrativa e civil das pessoas jurídicas pela prática de atos contra a Administração Pública.","responsabilização da pessoa jurídica na esfera administrativa impede ulterior processo na esfera judicial, para que não ocorra bis in idem."],c:1,
+e:`A Lei 12.846 prevê responsabilização administrativa e judicial, independentes entre si, sem prejuízo de outras esferas (art. 18 e 30). A esfera administrativa também aplica sanções (A); não há subordinação entre elas (C); a responsabilidade é OBJETIVA, não subjetiva (D); uma não impede a outra (E).`},
+
+{s:`O Programa Nacional de Fortalecimento da Agricultura Familiar (Pronaf) tem por finalidade promover o desenvolvimento sustentável do meio rural, por intermédio de ações destinadas a implementar o aumento da capacidade produtiva, a geração de empregos e a elevação da renda, visando à melhoria da qualidade de vida e o exercício da cidadania de alguns agricultores.
+O Pronaf apoia as atividades`,
+o:["agrícolas e não agrícolas desenvolvidas por agricultores familiares no estabelecimento ou aglomerado rural urbano próximo, disponibilizando linhas de crédito adequadas às necessidades dos agricultores familiares.","agrícolas e não agrícolas desenvolvidas por agricultores familiares e grandes agricultores no estabelecimento ou aglomerado rural urbano próximo, disponibilizando linhas de crédito que muitas vezes superam as necessidades dos agricultores familiares.","exclusivamente não agrícolas desenvolvidas por agricultores familiares no estabelecimento ou aglomerado rural urbano próximo, disponibilizando linhas de crédito adequadas às necessidades dos agricultores familiares.","exclusivamente agrícolas desenvolvidas por agricultores familiares no estabelecimento ou aglomerado rural urbano próximo, disponibilizando linhas de crédito adequadas às necessidades dos agricultores familiares.","exclusivamente agrícolas desenvolvidas por agricultores familiares e grandes agricultores no estabelecimento ou aglomerado rural urbano próximo, disponibilizando linhas de crédito que muitas vezes superam as necessidades dos agricultores familiares."],c:0,
+e:`O Pronaf financia atividades agropecuárias E não agropecuárias (turismo rural, artesanato etc.) de agricultores familiares, com crédito adequado às suas necessidades. Grandes produtores não são público do Pronaf (B, E) e não há exclusividade de tipo de atividade (C, D).`},
+
+{s:`Fornecer recursos para capital de giro das empresas que exercem atividade industrial, comercial ou de prestação de serviços e que estão comprometidas com as vendas a prazo caracteriza uma operação bancária conhecida como`,
+o:["crédito de longo prazo","desconto de duplicatas","empréstimos para CAPEX","reforço de ativo imobilizado","reforço de ativo intangível"],c:1,
+e:`No desconto de duplicatas, o banco antecipa à empresa o valor de vendas a prazo (duplicatas), suprindo capital de giro. É curto prazo (não A); CAPEX, imobilizado e intangível referem-se a investimentos, não a giro.`},
+
+{s:`O BNDES Finame tem por objetivo o financiamento da produção e a aquisição de máquinas e equipamentos`,
+o:["nacionais, credenciados no BNDES, e internacionais, que podem não estar credenciados no BNDES.","nacionais, que podem não estar credenciados no BNDES, e internacionais, credenciados no BNDES.","nacionais e internacionais, ambos credenciados no BNDES.","nacionais, credenciados no BNDES.","internacionais, credenciados no BNDES."],c:3,
+e:`O BNDES Finame financia a produção e aquisição de máquinas e equipamentos NACIONAIS, credenciados no Credenciamento de Fornecedores Informatizado (CFI) do BNDES. Não financia importados nem itens não credenciados.`},
+
+{s:`Considere o texto a seguir:
+<span class="quote">O FAT teve sua origem com a Constituição Federal de 1988, mais especificamente por meio do artigo 239, que instituiu que os recursos provenientes da arrecadação do Programa de Integração Social (PIS) – Programa de Formação do Patrimônio do Servidor Público (Pasep) custeariam os programas de seguro-desemprego e do abono salarial [...].</span><span class="src">TINOCO, G; JUNIOR BORÇA, G; MACEDO, H. Revista BNDES, 2018. Adaptado.</span>Com relação ao Fundo de Amparo ao Trabalhador (FAT), verifica-se que`,
+o:["são destinados ao financiamento de programas de desenvolvimento econômico a cargo do BNDES, pelo menos, 40% dos recursos desse fundo.","tem sua gestão realizada por um colegiado bipartite, composto por representantes de empresas e trabalhadores.","é um fundo de natureza econômica.","é composto exclusivamente por recursos do PIS-Pasep.","é vinculado ao Ministério da Fazenda."],c:0,
+e:`O art. 239, §1º, da CF destina ao menos 40% (hoje 28% após EC 103/2019, mas a banca adotou a redação clássica) dos recursos ao BNDES para programas de desenvolvimento. A gestão é do Codefat, tripartite (governo, trabalhadores e empregadores) — não bipartite (B); é fundo contábil de natureza financeira (C); tem outras receitas, como remuneração de aplicações (D); vincula-se ao Ministério do Trabalho (E).`},
+
+{s:`As operações do setor público são compromissos financeiros assumidos pelas entidades da Administração Pública.
+Com relação a essas operações, verifica-se que`,
+o:["a Lei Orçamentária Anual, ou lei específica, não exige autorização prévia e expressa para contratação de créditos adicionais.","a realização de operação de crédito entre uma instituição financeira e o ente da Federação que a controle é permitida.","a LOA deve incluir todas as receitas, mas não se exige previsão quanto aos créditos adicionais e às operações de crédito.","as operações de crédito podem ser usadas para financiar dispêndios da Administração Pública, mas não podem ser destinadas à cobertura de insuficiência de caixa.","a realização de operação de crédito não pode superar as despesas de capital, ressalvada a autorizada mediante créditos adicionais suplementares ou especiais aprovados pelo Poder Legislativo por maioria absoluta."],c:4,
+e:`É a “regra de ouro” (CF, art. 167, III): operações de crédito não podem exceder as despesas de capital, salvo as autorizadas por créditos suplementares ou especiais aprovados por maioria absoluta. Créditos adicionais exigem autorização legal (A); a LRF veda crédito entre instituição financeira e o ente que a controla (B); a LOA pode conter autorização para créditos suplementares e operações de crédito (C); há operações de crédito por ARO para insuficiência de caixa (D).`},
+
+{s:`Os Fundos Constitucionais contribuem para o desenvolvimento econômico e social das regiões Centro-Oeste, Nordeste e Norte.
+São características desses fundos EXCETO que`,
+o:["a destinação está prevista na Constituição Federal de 1988.","a destinação ao Fundo Constitucional de Financiamento do Nordeste (FNE) é de 1,8% do total arrecadado.","os recursos que compõem esses fundos correspondem a 3% da arrecadação do ICMS.","a destinação ao Fundo Constitucional de Financiamento do Norte (FNO) e ao Fundo Constitucional de Financiamento do Centro-Oeste (FCO) é de 0,6% do total arrecadado.","os retornos e resultados de aplicações também compõem esses fundos."],c:1,
+e:`Gabarito oficial: B. Dos 3% destinados aos fundos (CF, art. 159, I, “c”), o FNE recebe 1,8% e o FNO e o FCO 0,6% cada — mas esses percentuais incidem sobre a arrecadação do IR e do IPI, e a banca considerou incorreta a forma como (B) atribui ao FNE o percentual “do total arrecadado”. (A), (D) e (E) foram consideradas características válidas. Atenção: a alternativa (C) também traz imprecisão (a base é IR + IPI, não ICMS) — questão polêmica, mas o gabarito definitivo manteve B.`},
+
+{s:`A gestão integrada de riscos, também conhecida internacionalmente como Enterprise Risk Management (ERM), é elemento fundamental para o fortalecimento da governança corporativa ao apoiar o processo de decisão no alcance dos objetivos da organização, pois permite aos tomadores de decisão que identifiquem as ações necessárias para mitigar, transferir ou aceitar os riscos. O risco de atividade bancária se insere no conjunto de riscos que podem impactar o sistema monetário. Dentre os riscos associados encontram-se: de crédito, de mercado, operacional, sistêmico e de liquidez.
+O risco de mercado é`,
+o:["relacionado às perdas do não pagamento de devedores.","associado ao risco de desvalorização de carteira em função da variação de preço dos ativos.","eliminado apenas com a diversificação da carteira de investimentos.","definido como o risco de uma instituição não conseguir honrar os pagamentos decorrentes da emissão de títulos, depósitos ou qualquer outra obrigação contratual ou compromisso financeiro assumido com os investidores.","controlado com a utilização das reservas internacionais."],c:1,
+e:`Risco de mercado = perdas por oscilação de preços de ativos (juros, câmbio, ações, commodities). (A) é risco de crédito; (D) é risco de liquidez; diversificação reduz mas não elimina o risco de mercado (sistemático) (C); reservas internacionais não são instrumento de controle desse risco (E).`},
+
+{s:`Sobre o Fundo Constitucional de Financiamento do Nordeste (FNE), analise as assertivas a seguir.
+I - É restrito aos estados da região Nordeste.
+II - Tem como área prioritária o semiárido.
+III - É operacionalizado pelo Banco do Nordeste.
+IV - Confere tratamento preferencial às atividades produtivas de pequenos e miniprodutores rurais, além de pequenas e microempresas.
+São corretas as afirmativas`,
+o:["II e III, apenas","I e IV, apenas","II, III e IV, apenas","I, II e III, apenas","I, II, III e IV"],c:2,
+e:`I é falsa: a área de atuação do FNE inclui também o norte de Minas Gerais e o norte do Espírito Santo. II, III e IV são verdadeiras (Lei 7.827/89): semiárido prioritário, operado pelo BNB e com tratamento preferencial a mini/pequenos produtores e micro/pequenas empresas.`},
+
+{s:`O Sistema Nacional de Crédito Rural inclui o Banco do Nordeste do Brasil entre seus órgãos básicos; o crédito rural decorrente pode ser concedido a partir de recursos controlados (juros predeterminados) ou de recursos não controlados (juros livremente pactuados).
+Considerando-se essa classificação, o crédito de`,
+o:["comercialização agrícola, o qual provê recursos para a comercialização dos produtos, é sempre realizado a partir de recursos não controlados (juros livremente pactuados).","custeio agrícola, o qual provê recursos durante o ciclo operacional do produtor, é sempre realizado a partir de recursos não controlados (juros livremente pactuados).","custeio, de investimento e de comercialização agrícola pode ser concedido a partir de recursos controlados (juros predeterminados).","investimento agrícola, o qual provê recursos que se estendem por vários ciclos produtivos, é sempre realizado a partir de recursos controlados (juros predeterminados).","investimento agrícola provém de recursos controlados que tendem a ser praticados com taxas de juros maiores do que as livremente pactuadas."],c:2,
+e:`Todas as finalidades do crédito rural (custeio, investimento, comercialização e industrialização) podem usar recursos controlados ou não controlados. Por isso os “sempre” de (A), (B) e (D) estão errados; e recursos controlados têm juros MENORES (subsidiados), não maiores (E).`},
+
+{s:`O desconto de um título é uma operação típica de crédito bancário que consiste em um(a)`,
+o:["compra pelo banco no mercado primário, para sua carteira própria, de debêntures emitidas por empresa industrial, agrícola ou comercial.","redução do valor da dívida de uma pessoa física ou jurídica que se dispõe a pagar imediatamente sua dívida com o banco.","venda de um título do Tesouro Nacional pelo banco no mercado de renda fixa.","concessão de crédito para uma pessoa comprar um carro a prazo, cujo título de propriedade fica retido pelo banco até a quitação da dívida.","concessão de empréstimo do banco a uma empresa que vende a prazo seu produto, com a garantia de um título comercial emitido pelo comprador do produto."],c:4,
+e:`No desconto, o banco antecipa a uma empresa o valor de títulos de vendas a prazo (duplicatas, cheques, notas promissórias), que ficam como garantia, descontando juros. (A) é subscrição de debêntures; (B) é desconto por quitação antecipada; (C) é operação com títulos públicos; (D) é financiamento com alienação fiduciária (CDC).`}
+];
+
+const AREAS = i => i<10 ? "Língua Portuguesa" : i<20 ? "Matemática / Raciocínio Lógico" : "Conhecimentos Bancários";
+const L = ["A","B","C","D","E"];
+const KEY = "bnb_ab1_respostas";
+let ans = null; try{ ans = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+if(!Array.isArray(ans) || ans.length!==60) ans = Array(60).fill(null);
+let cur = 0;
+
+const $ = id => document.getElementById(id);
+$("texto").innerHTML = TEXTO;
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $(id).classList.add("on"); window.scrollTo(0,0);
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ans)); }catch(e){} }
+function hits(a=0,b=60){ let n=0; for(let i=a;i<b;i++) if(ans[i]!==null && ans[i]===Q[i].c) n++; return n; }
+
+function render(){
+  const q = Q[cur], a = ans[cur];
+  $("qnum").textContent = `${cur+1}/60`;
+  $("score").textContent = `✔ ${hits()} acertos`;
+  $("bar").style.width = `${(cur+1)/60*100}%`;
+  $("area").textContent = AREAS(cur);
+  $("txtToggle").style.display = cur<10 ? "block" : "none";
+  if(cur>=10) $("texto").classList.remove("on");
+  $("stem").innerHTML = `<b style="background:none;color:var(--red)">Questão ${cur+1}</b>\n` + q.s;
+
+  const box = $("opts"); box.innerHTML = "";
+  q.o.forEach((t,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="l">${L[i]}</span><span class="x">${t}</span>`;
+    if(a!==null){
+      if(i===q.c) b.classList.add("ok");
+      else if(i===a) b.classList.add("bad");
+      else b.classList.add("dim");
+    }
+    b.onclick = ()=>choose(i);
+    box.appendChild(b);
+  });
+  $("card").classList.toggle("locked", a!==null);
+
+  const fb = $("fb");
+  if(a===null){ fb.className="fb"; fb.innerHTML=""; }
+  else{
+    const ok = a===q.c;
+    fb.className = "fb on " + (ok?"ok":"bad");
+    fb.innerHTML = `<h4>${ok ? "✔ Acertou, Futuro aprovado!" : "✘ Não foi dessa vez"}</h4>`
+      + (ok ? "" : `<p>Você marcou <b>${L[a]}</b>. A correta é <b>${L[q.c]}</b>.</p>`)
+      + `<p><b>Justificativa:</b> ${q.e}</p>`;
+  }
+  $("prevBtn").disabled = cur===0;
+  $("nextBtn").textContent = cur===59 ? "Finalizar ✓" : "Próxima ›";
+}
+
+function choose(i){
+  if(ans[cur]!==null) return;
+  ans[cur]=i; save(); render();
+  if(navigator.vibrate) navigator.vibrate(i===Q[cur].c ? 30 : [40,60,40]);
+  setTimeout(()=>$("fb").scrollIntoView({behavior:"smooth",block:"nearest"}),60);
+}
+
+function finish(){
+  const t = hits();
+  $("finalScore").textContent = t;
+  $("ring").style.setProperty("--p", (t/60*100)+"%");
+  $("s1").textContent = hits(0,10)+"/10";
+  $("s2").textContent = hits(10,20)+"/10";
+  $("s3").textContent = hits(20,60)+"/40";
+  show("end");
+}
+
+$("startBtn").onclick = ()=>{ ans = Array(60).fill(null); save(); cur=0; render(); show("quiz"); };
+$("resumeBtn").onclick = ()=>{ const f = ans.findIndex(x=>x===null); cur = f<0?59:f; render(); show("quiz"); };
+$("homeBtn").onclick = ()=>{ initHome(); show("home"); };
+$("prevBtn").onclick = ()=>{ if(cur>0){cur--; render(); window.scrollTo(0,0);} };
+$("nextBtn").onclick = ()=>{ if(cur<59){cur++; render(); window.scrollTo(0,0);} else finish(); };
+$("txtToggle").onclick = ()=>{
+  const t=$("texto"); t.classList.toggle("on");
+  $("txtToggle").textContent = t.classList.contains("on") ? "Ocultar o texto" : "Ver o texto “A Bela e a Fera”";
+};
+$("againBtn").onclick = ()=>{ ans = Array(60).fill(null); save(); cur=0; render(); show("quiz"); };
+$("reviewBtn").onclick = ()=>{ cur=0; render(); show("quiz"); };
+
+function initHome(){
+  const any = ans.some(x=>x!==null);
+  $("resumeBtn").style.display = any ? "block" : "none";
+  $("startBtn").textContent = any ? "Começar do zero" : "Começar";
+}
+initHome();
+</script>
+</body>
+</html>
